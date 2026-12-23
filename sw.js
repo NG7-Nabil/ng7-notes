@@ -1,8 +1,8 @@
-/* NG7 NOTES service worker v1.
+/* NG7 NOTES service worker v2.
    Shell = network-first so a published update reaches installed copies on the
    next online open; cache is the offline fallback. Only successful responses
    are ever cached. Bump CACHE on every published change. */
-const CACHE = "ng7-notes-v1";
+const CACHE = "ng7-notes-v2";
 const SHELL = [
   "./", "./index.html", "./styles.css", "./app.js",
   "./manifest.webmanifest", "./icon.svg", "./favicon.png",
@@ -35,4 +35,12 @@ self.addEventListener("fetch", (e) => {
         ? caches.match("./index.html")
         : Response.error())))
   );
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true })
+    .then((list) => {
+      for (const c of list) if ("focus" in c) return c.focus();
+      return clients.openWindow("./");
+    }));
 });

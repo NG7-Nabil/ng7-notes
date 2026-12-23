@@ -39,7 +39,13 @@
           <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
       </div>
+      <div id="smartChips" class="chips"></div>
       <div id="tagChips" class="chips" hidden></div>
+      <div id="filterChips" class="chips"></div>
+      <div class="list-tools">
+        <select id="sortSelect" class="glass-select" aria-label="Sort"></select>
+        <button id="layoutBtn" class="glass-btn small-btn"></button>
+      </div>
       <div id="notesList" class="notes-list"></div>
       <div id="emptyState" class="empty glass" hidden></div>
     </section>
@@ -64,8 +70,41 @@
         </div>
       </div>
       <div class="glass card">
+        <div class="card-label" id="notifLabel"></div>
+        <p class="card-hint" id="notifHint"></p>
+        <div class="btn-row"><button id="notifBtn" class="glass-btn"></button></div>
+        <p class="card-hint" id="notifStatus"></p>
+      </div>
+      <div class="glass card" id="installCard">
+        <div class="card-label" id="installLabel"></div>
+        <p class="card-hint" id="installHint"></p>
+        <div class="btn-row"><button id="installBtn" class="glass-btn"></button></div>
+      </div>
+      <div class="glass card">
         <div class="card-label" id="storageLabel"></div>
         <p class="card-hint" id="storageHint"></p>
+        <p class="card-hint" id="storageUsage"></p>
+        <p class="card-hint" id="countsLine"></p>
+      </div>
+      <div class="glass card">
+        <div class="card-label" id="motionLabel"></div>
+        <div class="lang-row" id="motionRow">
+          <button data-motion="calm"></button>
+          <button data-motion="dynamic"></button>
+          <button data-motion="cinematic"></button>
+        </div>
+        <div class="toggle-row">
+          <div><div class="card-label small-label" id="idleLabel"></div>
+          <p class="card-hint" id="idleHint"></p></div>
+          <button id="idleToggle" class="toggle-btn"></button>
+        </div>
+        <div class="toggle-row">
+          <div><div class="card-label small-label" id="soundLabel"></div>
+          <p class="card-hint" id="soundHint"></p></div>
+          <button id="soundToggle" class="toggle-btn"></button>
+        </div>
+        <p class="card-hint" id="discoveryLine"></p>
+        <p class="card-hint" id="discoveryHint"></p>
       </div>
       <p class="version" id="versionLine"></p>
     </section>
@@ -106,6 +145,9 @@
       <button id="editorDrawToggle" class="icon-btn" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none"><path d="M4 20c3-.6 4.2-1 5.2-2L19.5 7.7a2.1 2.1 0 0 0-3-3L6.2 15C5.2 16 4.6 17.2 4 20z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.5 6.5l3 3" stroke="currentColor" stroke-width="1.7"/></svg>
       </button>
+      <button id="editorMore" class="icon-btn" aria-label="More">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      </button>
       <button id="editorDelete" class="icon-btn danger">
         <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 6h15M9.5 6V4.2A1.2 1.2 0 0 1 10.7 3h2.6a1.2 1.2 0 0 1 1.2 1.2V6M6.5 6l.8 13.2A1.8 1.8 0 0 0 9.1 21h5.8a1.8 1.8 0 0 0 1.8-1.8L17.5 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
@@ -114,12 +156,66 @@
       <input id="noteTitle" type="text" maxlength="200" autocomplete="off">
       <div id="editorMeta" class="editor-meta"></div>
       <input id="noteTags" type="text" autocomplete="off">
+      <div id="trashBanner" class="banner glass" hidden>
+        <span id="trashBannerText"></span>
+        <button id="restoreBtn" class="glass-btn small-btn"></button>
+        <button id="permDeleteBtn" class="glass-btn small-btn danger-btn"></button>
+      </div>
+      <div id="archiveBanner" class="banner glass" hidden>
+        <span id="archiveBannerText"></span>
+        <button id="unarchiveBtn" class="glass-btn small-btn"></button>
+      </div>
+      <div class="action-row" id="actionRow">
+        <button data-action="checklist" class="action-btn"></button>
+        <button data-action="photo" class="action-btn"></button>
+        <button data-action="record" class="action-btn" id="recordBtn"></button>
+        <button data-action="dictate" class="action-btn" id="dictateBtn"></button>
+        <button data-action="reminder" class="action-btn"></button>
+      </div>
+      <input id="photoFile" type="file" accept="image/*" hidden>
+      <div id="reminderRow" class="reminder-row glass" hidden></div>
+      <div class="md-toolbar glass" id="mdToolbar">
+        <button data-md="bold"><b>B</b></button>
+        <button data-md="italic"><i>I</i></button>
+        <button data-md="heading">H</button>
+        <button data-md="bullet">•</button>
+        <button data-md="quote">❝</button>
+        <button data-md="code">&lt;/&gt;</button>
+        <span class="spacer"></span>
+        <span id="wordCount" class="word-count"></span>
+        <button id="previewToggle" class="preview-btn"></button>
+      </div>
       <textarea id="noteBody" maxlength="50000"></textarea>
+      <div id="notePreview" class="note-preview glass" hidden></div>
+      <section id="checkSection" hidden>
+        <div class="section-head"><span id="checkTitle"></span><span id="checkProgress"></span></div>
+        <div class="progress-track"><div id="checkBar"></div></div>
+        <div id="checkList"></div>
+        <div class="check-add">
+          <input id="checkInput" type="text" maxlength="200" autocomplete="off">
+          <button id="checkAdd" class="glass-btn small-btn"></button>
+        </div>
+      </section>
+      <section id="photoSection" hidden>
+        <div class="section-head"><span id="photoTitle"></span></div>
+        <div id="photoGrid" class="photo-grid"></div>
+      </section>
+      <section id="audioSection" hidden>
+        <div class="section-head"><span id="audioTitle"></span></div>
+        <div id="audioList"></div>
+      </section>
+      <section id="backlinksSection" hidden>
+        <div class="section-head"><span id="backlinksTitle"></span></div>
+        <div id="backlinks" class="backlinks"></div>
+      </section>
       <section id="drawSection" hidden>
         <div class="draw-toolbar glass">
           <div id="colorRow" class="color-row"></div>
           <div class="draw-tools">
             <div id="sizeRow" class="size-row"></div>
+            <button id="highlighterBtn" class="tool-btn" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 19h14M7 15l7.5-9.5 4 3.5L12 16H8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            </button>
             <button id="eraserBtn" class="tool-btn" aria-pressed="false">
               <svg viewBox="0 0 24 24" fill="none"><path d="M7 20h13M5.5 15.5L14 7l5 5-6.5 6.5H8z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
@@ -149,7 +245,60 @@
   </div>
 </div>
 
-<div id="toast" hidden></div>
+<div id="sheetBox" hidden>
+  <div class="sheet-card glass-strong" role="dialog" aria-modal="true">
+    <div id="moreSheet" hidden>
+      <div class="sheet-title" id="moreTitle"></div>
+      <div class="sheet-label" id="colorLabel"></div>
+      <div id="noteColors" class="color-row"></div>
+      <div class="sheet-label" id="reminderLabel"></div>
+      <input id="reminderInput" type="datetime-local" class="glass-input">
+      <div class="btn-row">
+        <button id="reminderSave" class="glass-btn"></button>
+        <button id="reminderClear" class="glass-btn"></button>
+      </div>
+      <div class="menu-list" id="moreMenu"></div>
+    </div>
+    <div id="templateSheet" hidden>
+      <div class="sheet-title" id="templateTitle"></div>
+      <div class="menu-list" id="templateMenu"></div>
+    </div>
+    <div id="pinSheet" hidden>
+      <div class="sheet-title" id="pinTitle"></div>
+      <p class="card-hint" id="pinHint"></p>
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="4" class="glass-input pin-input">
+      <p class="pin-error" id="pinError"></p>
+      <div class="btn-row">
+        <button id="pinCancel" class="glass-btn"></button>
+        <button id="pinOk" class="glass-btn"></button>
+      </div>
+    </div>
+    <button id="sheetClose" class="glass-btn sheet-close"></button>
+  </div>
+</div>
+
+<div id="photoViewer" hidden>
+  <img id="photoViewerImg" alt="">
+  <button id="photoViewerClose" class="icon-btn" aria-label="×">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<div id="idleClock" hidden>
+  <div class="idle-dial">
+    <div class="idle-ticks" aria-hidden="true"></div>
+    <div class="hand hour" id="hourHand"></div>
+    <div class="hand min" id="minHand"></div>
+    <div class="hand sec" id="secHand"></div>
+    <div class="idle-center">
+      <div id="idleDigital"></div>
+      <div class="idle-logo">NG7</div>
+      <div id="idleDate"></div>
+    </div>
+  </div>
+</div>
+<div id="printArea" hidden></div>
+<div id="toast" hidden><span id="toastText"></span><button id="toastAction" hidden></button></div>
 
 <script src="app.js"></script>
 </body>
